@@ -7,6 +7,52 @@ import numpy as np
 # Konfigurasi Halaman (Mobile-friendly layout)
 st.set_page_config(page_title="EduFit", page_icon="🎓", layout="centered")
 
+# Styling UI: Latar abu-abu lembut + Card putih + Kotak metrik biru es
+st.markdown("""
+<style>
+    /* 1. Latar belakang halaman luar (adaptif Light & Dark mode) */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        background-color: var(--secondary-background-color) !important;
+    }
+    [data-testid="stHeader"] {
+        background-color: transparent !important;
+    }
+
+    /* 2. Bar navigasi tab atas */
+    [data-testid="stTabs"] [role="tablist"] {
+        background-color: var(--background-color) !important;
+        padding: 6px 14px 0 14px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(128, 128, 128, 0.25) !important;
+        margin-bottom: 6px !important;
+    }
+
+    /* 3. Background di dalam Card utama (putih di Light mode, gelap pekat di Dark mode) */
+    [class*="st-key-card_"] {
+        background-color: var(--background-color) !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(128, 128, 128, 0.25) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+        padding: 1rem 1.2rem !important;
+    }
+
+    /* 4. Kotak metrik di dalam Card (biru transparan biar beda dari card luar) */
+    [data-testid="stMetric"] {
+        background-color: rgba(46, 134, 171, 0.11) !important;
+        border-radius: 10px !important;
+        padding: 12px 16px !important;
+        border: 1px solid rgba(46, 134, 171, 0.32) !important;
+    }
+
+    /* Styling tombol utama & download */
+    div.stFormSubmitButton > button, div.stDownloadButton > button {
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        padding: 0.55rem 1rem !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 @st.cache_resource
 def load_artifacts():
     return joblib.load("model_studisehat.joblib")
@@ -52,45 +98,51 @@ tab1, tab2, tab3 = st.tabs(["🏠 Beranda", "📝 Kuesioner", "📊 Hasil SPK"])
 # LAYAR 1: BERANDA / DASHBOARD
 # ==========================================
 with tab1:
-    st.title("Halo, Mahasiswa! 👋")
-    st.caption('"Keseimbangan fisik dan mental adalah kunci keberhasilan akademik."')
+    with st.container(border=True, key="card_beranda_header"):
+        st.title("Halo, Mahasiswa! 👋")
+        st.caption('"Keseimbangan fisik dan mental adalah kunci keberhasilan akademik."')
 
-    st.subheader("Skor SPK Terkini")
-    col1, col2 = st.columns(2)
+    with st.container(border=True, key="card_beranda_skor"):
+        st.subheader("Skor SPK Terkini")
+        col1, col2 = st.columns(2)
 
-    if st.session_state.hitung:
-        skor_tampil = f"{st.session_state.skor_saw:.2f}"
-        status_tampil = f"Klaster {st.session_state.cluster_id} ({st.session_state.label_klaster})"
-    else:
-        skor_tampil = "-"
-        status_tampil = "Belum diisi"
+        if st.session_state.hitung:
+            skor_tampil = f"{st.session_state.skor_saw:.2f}"
+            delta_skor = "Terhitung"
+            status_tampil = f"Klaster {st.session_state.cluster_id}"
+            delta_status = st.session_state.label_klaster
+        else:
+            skor_tampil = "-"
+            delta_skor = None
+            status_tampil = "Belum diisi"
+            delta_status = None
 
-    col1.metric(label="Skor Preferensi SAW", value=skor_tampil)
-    col2.metric(label="Status Profil", value=status_tampil)
+        col1.metric(label="Skor Preferensi SAW", value=skor_tampil, delta=delta_skor)
+        col2.metric(label="Status Profil", value=status_tampil, delta=delta_status)
 
-    st.divider()
+    with st.container(border=True, key="card_beranda_bobot"):
+        st.write("📊 **Distribusi Bobot Kriteria (Metode SAW)**")
+        w = artifacts["saw_weights"]
 
-    st.write("📊 **Distribusi Bobot Kriteria (Metode SAW)**")
-    w = artifacts["saw_weights"]
+        st.write(f"C1 - Kualitas Gaya Hidup (Benefit): {w[0]*100:.1f}%")
+        st.progress(float(w[0]))
 
-    st.write(f"C1 - Kualitas Gaya Hidup (Benefit): {w[0]*100:.1f}%")
-    st.progress(float(w[0]))
+        st.write(f"C2 - Kondisi Mental (Benefit): {w[1]*100:.1f}%")
+        st.progress(float(w[1]))
 
-    st.write(f"C2 - Kondisi Mental (Benefit): {w[1]*100:.1f}%")
-    st.progress(float(w[1]))
+        st.write(f"C3 - Pola Belajar (Benefit): {w[2]*100:.1f}%")
+        st.progress(float(w[2]))
 
-    st.write(f"C3 - Pola Belajar (Benefit): {w[2]*100:.1f}%")
-    st.progress(float(w[2]))
-
-    st.write(f"C4 - Performa Akademik (Benefit): {w[3]*100:.1f}%")
-    st.progress(float(w[3]))
+        st.write(f"C4 - Performa Akademik (Benefit): {w[3]*100:.1f}%")
+        st.progress(float(w[3]))
 
 # ==========================================
 # LAYAR 2: KUESIONER PENILAIAN (SESUAI G-FORM)
 # ==========================================
 with tab2:
-    st.subheader("📝 Kuesioner Gaya Hidup & Akademik")
-    st.write("Pilih jawaban yang paling menggambarkan kondisi dan pengalaman Anda saat ini.")
+    with st.container(border=True, key="card_kuesioner_intro"):
+        st.subheader("📝 Kuesioner Gaya Hidup & Akademik")
+        st.write("Pilih jawaban yang paling menggambarkan kondisi dan pengalaman Anda saat ini.")
 
     # Kamus pemetaan kategori sesuai Google Form & notebook Colab
     sleep_map = {
@@ -132,9 +184,9 @@ with tab2:
 
     skala_likert = [1, 2, 3, 4, 5]
 
-    with st.form("form_kuesioner"):
+    with st.form("form_kuesioner", border=False):
         # --- C1: KUALITAS GAYA HIDUP ---
-        with st.container(border=True):
+        with st.container(border=True, key="card_kuesioner_c1"):
             st.markdown("#### 🏃 C1 — Kualitas Gaya Hidup")
             st.caption(
                 "Bagian ini mengukur durasi tidur, aktivitas olahraga, dan pola makan mahasiswa "
@@ -171,7 +223,7 @@ with tab2:
             )
 
         # --- C2: KONDISI MENTAL ---
-        with st.container(border=True):
+        with st.container(border=True, key="card_kuesioner_c2"):
             st.markdown("#### 🧠 C2 — Kondisi Mental")
             st.caption(
                 "Bagian ini mengukur kondisi mental mahasiswa dalam menjalani aktivitas akademik, seperti tingkat stres, "
@@ -211,7 +263,7 @@ with tab2:
             )
 
         # --- C3: POLA BELAJAR ---
-        with st.container(border=True):
+        with st.container(border=True, key="card_kuesioner_c3"):
             st.markdown("#### 📚 C3 — Pola Belajar")
             st.caption(
                 "Bagian ini mengukur pola belajar mahasiswa, seperti durasi belajar mandiri, konsistensi jadwal belajar, "
@@ -251,7 +303,7 @@ with tab2:
             )
 
         # --- C4: PERFORMA AKADEMIK ---
-        with st.container(border=True):
+        with st.container(border=True, key="card_kuesioner_c4"):
             st.markdown("#### 🎓 C4 — Performa Akademik")
             st.caption(
                 "Bagian ini mengukur gambaran performa akademik mahasiswa berdasarkan IPK, ketepatan waktu dalam mengumpulkan tugas, "
@@ -282,7 +334,7 @@ with tab2:
                 index=None
             )
 
-        submitted = st.form_submit_button("Hitung Skor & Analisis Profil", use_container_width=True)
+        submitted = st.form_submit_button("Hitung Skor & Analisis Profil", use_container_width=True, type="primary")
 
     if submitted:
         semua_jawaban = [
@@ -348,10 +400,10 @@ with tab2:
 # LAYAR 3: HASIL SPK & REKOMENDASI
 # ==========================================
 with tab3:
-    st.subheader("📊 Hasil Analisis SPK & Profil Klaster")
-
     if not st.session_state.hitung:
-        st.info("Belum ada data yang dihitung. Silakan isi form di tab **Kuesioner** dulu ya!")
+        with st.container(border=True, key="card_hasil_empty"):
+            st.subheader("📊 Hasil Analisis SPK & Profil Klaster")
+            st.info("Belum ada data yang dihitung. Silakan isi form di tab **Kuesioner** dulu ya!")
     else:
         skor = st.session_state.skor_saw
         r_norm = st.session_state.r_norm
@@ -366,81 +418,83 @@ with tab3:
         else:
             kategori_saw = "Perlu Perhatian Khusus"
 
-        col1, col2 = st.columns(2)
-        col1.metric("Skor Akhir SAW", f"{skor:.2f}", kategori_saw)
-        col2.metric("Klaster K-Means", f"Klaster {cluster_id}", label_klaster)
+        with st.container(border=True, key="card_hasil_skor"):
+            st.subheader("📊 Hasil Analisis SPK & Profil Klaster")
+            col1, col2 = st.columns(2)
+            col1.metric("Skor Akhir SAW", f"{skor:.2f}", kategori_saw)
+            col2.metric("Klaster K-Means", f"Klaster {cluster_id}", label_klaster)
 
-        st.divider()
-
-        st.write("**Profil Normalisasi Kriteria (C1 - C4)**")
-        kriteria_labels = [
-            "C1: Kualitas Gaya Hidup",
-            "C2: Kondisi Mental",
-            "C3: Pola Belajar",
-            "C4: Performa Akademik"
-        ]
-
-        fig = go.Figure(
-            data=[
-                go.Bar(
-                    x=kriteria_labels,
-                    y=r_norm,
-                    text=[f"{val:.2f}" for val in r_norm],
-                    textposition="auto",
-                    marker_color=["#2E86AB", "#A23B72", "#F18F01", "#06A77D"]
-                )
+        with st.container(border=True, key="card_hasil_grafik"):
+            st.write("**Profil Normalisasi Kriteria (C1 - C4)**")
+            kriteria_labels = [
+                "C1: Kualitas Gaya Hidup",
+                "C2: Kondisi Mental",
+                "C3: Pola Belajar",
+                "C4: Performa Akademik"
             ]
-        )
-        fig.update_layout(
-            yaxis=dict(title="Nilai Normalisasi (0 - 1)", range=[0, 1.1]),
-            xaxis=dict(title=""),
-            height=340,
-            margin=dict(l=20, r=20, t=20, b=20)
-        )
-        st.plotly_chart(fig, use_container_width=True)
 
-        st.divider()
+            fig = go.Figure(
+                data=[
+                    go.Bar(
+                        x=kriteria_labels,
+                        y=r_norm,
+                        text=[f"{val:.2f}" for val in r_norm],
+                        textposition="auto",
+                        marker_color=["#2E86AB", "#A23B72", "#F18F01", "#06A77D"]
+                    )
+                ]
+            )
+            fig.update_layout(
+                yaxis=dict(title="Nilai Normalisasi (0 - 1)", range=[0, 1.1]),
+                xaxis=dict(title=""),
+                height=340,
+                margin=dict(l=20, r=20, t=20, b=20),
+                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="rgba(0,0,0,0)"
+            )
+            st.plotly_chart(fig, use_container_width=True)
 
-        st.write("**💡 Rekomendasi Tindakan Personal**")
+        with st.container(border=True, key="card_hasil_rekomendasi"):
+            st.write("**💡 Rekomendasi Tindakan Personal**")
 
-        rekomendasi_klaster = {
-            1: "Pertahankan ritme istirahat dan jadwal belajarmu yang udah seimbang. Kamu bisa mulai nambah target akademik atau kegiatan pengembangan diri.",
-            2: "Tingkatkan konsistensi jam belajar mandiri di luar kelas dan bikin jadwal prioritas tugas mingguan biar nggak keteteran.",
-            3: "Fokus perbaiki kualitas tidur dan manajemen stres harian. Kurangi begadang deket tenggat tugas biar performa kuliah tetap stabil."
-        }
+            rekomendasi_klaster = {
+                1: "Pertahankan ritme istirahat dan jadwal belajarmu yang udah seimbang. Kamu bisa mulai nambah target akademik atau kegiatan pengembangan diri.",
+                2: "Tingkatkan konsistensi jam belajar mandiri di luar kelas dan bikin jadwal prioritas tugas mingguan biar nggak keteteran.",
+                3: "Fokus perbaiki kualitas tidur dan manajemen stres harian. Kurangi begadang deket tenggat tugas biar performa kuliah tetap stabil."
+            }
 
-        saran_utama = rekomendasi_klaster.get(
-            cluster_id,
-            "Jaga keseimbangan antara waktu istirahat, aktivitas fisik, dan jadwal belajar harian."
-        )
-        st.success(f"**Fokus Utama ({label_klaster}):** {saran_utama}")
+            saran_utama = rekomendasi_klaster.get(
+                cluster_id,
+                "Jaga keseimbangan antara waktu istirahat, aktivitas fisik, dan jadwal belajar harian."
+            )
+            st.success(f"**Fokus Utama ({label_klaster}):** {saran_utama}")
 
-        idx_terendah = int(np.argmin(r_norm))
-        saran_spesifik = [
-            "Aspek **Kualitas Gaya Hidup (C1)** paling rendah — coba atur jam tidur 6–8 jam, jaga pola makan teratur, dan olahraga minimal 2–3 kali seminggu.",
-            "Aspek **Kondisi Mental (C2)** paling rendah — luangkan waktu istirahat sejenak dari beban tugas dan kelola stres sebelum menumpuk.",
-            "Aspek **Pola Belajar (C3)** paling rendah — biasakan belajar rutin di luar jam kuliah dan cicil tugas lebih awal sebelum mendekati deadline.",
-            "Aspek **Performa Akademik (C4)** paling rendah — evaluasi target pengerjaan tugas dan manfaatkan sesi diskusi atau konsultasi dosen."
-        ]
-        st.warning(f"**Prioritas Perbaikan:** {saran_spesifik[idx_terendah]}")
+            idx_terendah = int(np.argmin(r_norm))
+            saran_spesifik = [
+                "Aspek **Kualitas Gaya Hidup (C1)** paling rendah — coba atur jam tidur 6–8 jam, jaga pola makan teratur, dan olahraga minimal 2–3 kali seminggu.",
+                "Aspek **Kondisi Mental (C2)** paling rendah — luangkan waktu istirahat sejenak dari beban tugas dan kelola stres sebelum menumpuk.",
+                "Aspek **Pola Belajar (C3)** paling rendah — biasakan belajar rutin di luar jam kuliah dan cicil tugas lebih awal sebelum mendekati deadline.",
+                "Aspek **Performa Akademik (C4)** paling rendah — evaluasi target pengerjaan tugas dan manfaatkan sesi diskusi atau konsultasi dosen."
+            ]
+            st.warning(f"**Prioritas Perbaikan:** {saran_spesifik[idx_terendah]}")
 
-        ringkasan_teks = (
-            f"LAPORAN HASIL ANALISIS EDUFIT SPK\n"
-            f"=================================\n"
-            f"Skor Preferensi SAW : {skor:.4f} ({kategori_saw})\n"
-            f"Profil Klaster      : Klaster {cluster_id} - {label_klaster}\n\n"
-            f"Rincian Skor Kriteria (Skala 1-5):\n"
-            f"- C1 Kualitas Gaya Hidup  : {nilai_asli[0]:.2f} (Normalisasi: {r_norm[0]:.2f})\n"
-            f"- C2 Kondisi Mental       : {nilai_asli[1]:.2f} (Normalisasi: {r_norm[1]:.2f})\n"
-            f"- C3 Pola Belajar         : {nilai_asli[2]:.2f} (Normalisasi: {r_norm[2]:.2f})\n"
-            f"- C4 Performa Akademik    : {nilai_asli[3]:.2f} (Normalisasi: {r_norm[3]:.2f})\n\n"
-            f"Rekomendasi Utama:\n{saran_utama}\n"
-        )
+            ringkasan_teks = (
+                f"LAPORAN HASIL ANALISIS EDUFIT SPK\n"
+                f"=================================\n"
+                f"Skor Preferensi SAW : {skor:.4f} ({kategori_saw})\n"
+                f"Profil Klaster      : Klaster {cluster_id} - {label_klaster}\n\n"
+                f"Rincian Skor Kriteria (Skala 1-5):\n"
+                f"- C1 Kualitas Gaya Hidup  : {nilai_asli[0]:.2f} (Normalisasi: {r_norm[0]:.2f})\n"
+                f"- C2 Kondisi Mental       : {nilai_asli[1]:.2f} (Normalisasi: {r_norm[1]:.2f})\n"
+                f"- C3 Pola Belajar         : {nilai_asli[2]:.2f} (Normalisasi: {r_norm[2]:.2f})\n"
+                f"- C4 Performa Akademik    : {nilai_asli[3]:.2f} (Normalisasi: {r_norm[3]:.2f})\n\n"
+                f"Rekomendasi Utama:\n{saran_utama}\n"
+            )
 
-        st.download_button(
-            label="📥 Unduh Ringkasan Hasil (.txt)",
-            data=ringkasan_teks,
-            file_name="hasil_analisis_edufit.txt",
-            mime="text/plain",
-            use_container_width=True
-        )
+            st.download_button(
+                label="📥 Unduh Ringkasan Hasil (.txt)",
+                data=ringkasan_teks,
+                file_name="hasil_analisis_edufit.txt",
+                mime="text/plain",
+                use_container_width=True
+            )
