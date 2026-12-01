@@ -36,7 +36,7 @@ Seluruh indikator kuesioner (skala 1–5) diagregasikan menjadi 4 kriteria utama
 | Kode | Nama Kriteria | Indikator Penyusun | Tipe Kriteria |
 | :---: | :--- | :--- | :---: |
 | **C1** | **Kondisi Jasmani** | Durasi tidur harian, frekuensi olahraga, keteraturan makan, frekuensi melewatkan makan (*inverted*), kelelahan fisik (*inverted*). | **Benefit** |
-| **C2** | **Kondisi Mental** | Tingkat stres harian, kecemasan, kesulitan konsentrasi, kewalahan tugas, sulit beristirahat *(diubah ke arah positif via Inverted Scale)*. | **Cost / Benefit (Inverted)** |
+| **C2** | **Kondisi Mental** | Tingkat stres harian, kecemasan, kesulitan konsentrasi, kewalahan tugas, sulit beristirahat *(diubah ke arah positif via Inverted Scale)*. | **Cost** |
 | **C3** | **Pola Belajar** | Durasi belajar mandiri, konsistensi jadwal belajar, kebiasaan belajar mepet deadline (*inverted*), kebiasaan menunda tugas (*inverted*). | **Benefit** |
 | **C4** | **Performa Akademik** | Indeks Prestasi Kumulatif (IPK) dan persentase ketepatan waktu pengumpulan tugas. | **Benefit** |
 
@@ -67,8 +67,8 @@ Seluruh indikator kuesioner (skala 1–5) diagregasikan menjadi 4 kriteria utama
 
 Berdasarkan hasil ekstraksi *centroid* K-Means dan pemeringkatan SAW:
 1. **Peringkat 1 — Profil Optimal (*Balanced Healthy Lifestyle*):** Kelompok mahasiswa dengan keseimbangan skor jasmani, stabilitas mental, dan konsistensi pola belajar yang tinggi, yang terbukti menghasilkan capaian performa akademik ($C_4$) tertinggi. Profil ini menjadi **rekomendasi utama** sistem.
-2. **Peringkat 2 — Profil Sedang (*Moderate / Casual Learner*):** Kelompok mayoritas mahasiswa yang memiliki kondisi fisik dan mental cukup baik, namun skor konsistensi pola belajarnya masih rendah (cenderung menunda tugas). Rekomendasi difokuskan pada perbaikan manajemen waktu belajar.
-3. **Peringkat 3 — Profil Rentan / Buruk (*High Stress / Burnout Vulnerable*):** Kelompok mahasiswa dengan skor jasmani dan kondisi mental terendah akibat kurang tidur dan tingginya tekanan stres. Membutuhkan intervensi perbaikan pola istirahat dan manajemen stres.
+2. **Peringkat 2 — Profil Rentan / Buruk (*High Stress / Burnout Vulnerable*):** Kelompok mahasiswa dengan skor jasmani dan kondisi mental terendah akibat kurang tidur dan tingginya tekanan stres. Membutuhkan intervensi perbaikan pola istirahat dan manajemen stres.
+3. **Peringkat 3 — Profil Sedang (*Moderate / Casual Learner*):** Kelompok mayoritas mahasiswa yang memiliki kondisi fisik dan mental cukup baik, namun skor konsistensi pola belajarnya masih rendah (cenderung menunda tugas). Rekomendasi difokuskan pada perbaikan manajemen waktu belajar.
 
 ---
 
