@@ -1,0 +1,9 @@
+# Abaikan data mentah responden (privasi)
+Data/Raw/
+data_responden.csv
+
+# File bawaan Python & Jupyter
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
